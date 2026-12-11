@@ -1,0 +1,6 @@
+fastapi==0.167.0
+uvicorn==0.56.0
+numpy==2.4.6
+pandas==3.1.2
+pyarrow==26.0.1
+prometheus-client==0.26.0

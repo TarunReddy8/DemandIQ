@@ -1,0 +1,1031 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>DemandIQ | Inventory Intelligence</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #172033;
+}
+
+header {
+    background: #0f172a;
+    color: white;
+    padding: 26px 5%;
+}
+
+header h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+}
+
+header p {
+    margin: 0;
+    color: #cbd5e1;
+}
+
+nav {
+    margin-top: 18px;
+}
+
+nav a {
+    color: #93c5fd;
+    margin-right: 20px;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+main {
+    max-width: 1450px;
+    margin: auto;
+    padding: 25px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(200px, 1fr)
+    );
+    gap: 16px;
+}
+
+.card, .panel {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.panel {
+    margin-top: 22px;
+}
+
+.card span {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.card strong {
+    display: block;
+    font-size: 28px;
+    margin-top: 10px;
+}
+
+h2 {
+    margin: 0 0 20px;
+    font-size: 20px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+select, input, button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+select, input {
+    background: white;
+    border: 1px solid #cbd5e1;
+    color: #172033;
+}
+
+button {
+    margin-top: 18px;
+    border: none;
+    background: #0f766e;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #115e59;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 85px;
+    align-items: center;
+    gap: 12px;
+    margin: 17px 0;
+    font-size: 14px;
+}
+
+.bar-track {
+    height: 25px;
+    background: #e2e8f0;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: #2563eb;
+    border-radius: 5px;
+    transition: width 0.3s;
+}
+
+.bar-value {
+    text-align: right;
+    font-weight: bold;
+}
+
+.note {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.warning {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    padding: 15px;
+    color: #9a3412;
+    margin-top: 18px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.status {
+    padding: 12px 0;
+    font-size: 14px;
+    color: #0f766e;
+}
+
+.error {
+    color: #b91c1c;
+}
+
+#decision {
+    font-size: 22px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 13px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+th {
+    background: #f8fafc;
+    color: #475569;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+
+    main {
+        padding: 12px;
+    }
+
+    .bar-row {
+        grid-template-columns: 70px 1fr 65px;
+        font-size: 12px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>DemandIQ</h1>
+
+    <p>
+        Retail Demand Forecasting
+        &amp; Inventory Intelligence
+    </p>
+
+    <nav>
+        <a href="/docs" target="_blank"
+           rel="noopener">API Documentation</a>
+
+        
+
+        
+    <a href="/model-monitor">Model Quality</a> <a href="/metrics">API Metrics</a></nav>
+
+</header>
+
+<main>
+
+    <div id="status" class="status">
+        Connecting to DemandIQ API...
+    </div>
+
+    <!-- Overall summary -->
+
+    <div class="grid">
+
+        <div class="card">
+            <span>Total Forecasted Units</span>
+            <strong id="totalForecast">--</strong>
+        </div>
+
+        <div class="card">
+            <span>Total Stores</span>
+            <strong id="totalStores">--</strong>
+        </div>
+
+        <div class="card">
+            <span>Product-Store Combinations</span>
+            <strong id="totalProducts">--</strong>
+        </div>
+
+        <div class="card">
+            <span>Future Monte Carlo Simulations</span>
+            <strong id="totalSimulations">--</strong>
+        </div>
+
+    </div>
+
+
+    <!-- Product selection -->
+
+    <section class="panel">
+
+        <h2>Product &amp; Inventory Selection</h2>
+
+        <form id="selectionForm">
+
+            <div class="grid">
+
+                <div>
+                    <label for="store">Store</label>
+                    <select id="store" required></select>
+                </div>
+
+                <div>
+                    <label for="product">Product</label>
+                    <select id="product" required></select>
+                </div>
+
+                <div>
+                    <label for="inventory">
+                        Available Inventory
+                    </label>
+
+                    <input id="inventory"
+                           type="number"
+                           min="0"
+                           max="1000000000"
+                           step="1"
+                           value="30"
+                           required>
+                </div>
+
+                <div>
+                    <label for="serviceLevel">
+                        Service-Level Target
+                    </label>
+
+                    <select id="serviceLevel">
+                        <option value="90">90%</option>
+                        <option value="95" selected>95%</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button id="analyze" type="submit">
+                Analyze Demand &amp; Inventory Risk
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- Product forecast -->
+
+    <div id="analysisResults" hidden>
+
+    <section class="panel">
+
+        <h2>28-Day Probabilistic Forecast</h2>
+
+        <p id="forecastPeriod" class="note"></p>
+
+        <div class="grid">
+
+            <div class="card">
+                <span>Point Forecast</span>
+                <strong id="point">--</strong>
+            </div>
+
+            <div class="card">
+                <span>P50 Forecast</span>
+                <strong id="p50">--</strong>
+            </div>
+
+            <div class="card">
+                <span>P90 Forecast</span>
+                <strong id="p90">--</strong>
+            </div>
+
+            <div class="card">
+                <span>P95 Forecast</span>
+                <strong id="p95">--</strong>
+            </div>
+
+        </div>
+
+        <div id="forecastChart"></div>
+
+    </section>
+
+
+    <!-- Inventory risk results -->
+
+    <section class="panel">
+
+        <h2>Inventory Risk &amp; Recommendations</h2>
+
+        <div class="grid">
+
+            <div class="card">
+                <span>Stockout Probability</span>
+                <strong id="stockout">--</strong>
+            </div>
+
+            <div class="card">
+                <span>Recommended Order</span>
+                <strong id="order">--</strong>
+            </div>
+
+            <div class="card">
+                <span>Recommended Stock Target</span>
+                <strong id="stockTarget">--</strong>
+            </div>
+
+            <div class="card">
+                <span>Safety Stock</span>
+                <strong id="safetyStock">--</strong>
+            </div>
+
+            <div class="card">
+                <span>Stockout Risk After Order</span>
+                <strong id="riskAfter">--</strong>
+            </div>
+
+            <div class="card">
+                <span>Expected Shortage</span>
+                <strong id="shortage">--</strong>
+            </div>
+
+            <div class="card">
+                <span>Expected Leftover Inventory</span>
+                <strong id="leftover">--</strong>
+            </div>
+
+            <div class="card">
+                <span>Inventory Decision</span>
+                <strong id="decision">--</strong>
+            </div>
+
+        </div>
+
+        <h2 style="margin-top:25px">
+            Stockout Risk Comparison
+        </h2>
+
+        <div id="riskChart"></div>
+
+        <div class="warning" id="riskWarning"></div>
+
+    </section>
+
+    </div>
+
+
+    <!-- Store-level forecast -->
+
+    <section class="panel">
+
+        <h2>28-Day Forecast by Store</h2>
+
+        <div id="storeChart"></div>
+
+    </section>
+
+
+    <!-- Forecast coverage -->
+
+    <section class="panel">
+
+        <h2>Historical Quantile Calibration</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Quantile</th>
+                    <th>Target Coverage</th>
+                    <th>Observed Coverage</th>
+                </tr>
+            </thead>
+
+            <tbody id="coverageTable"></tbody>
+
+        </table>
+
+        <p class="note">
+            Observed historical coverage does not guarantee
+            future service levels.
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+
+    DemandIQ | Historical Walmart M5 Dataset |
+    Portfolio Decision-Support Application
+
+</footer>
+
+
+<script>
+
+// ==========================================
+// 1. Shared helpers
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+const format = value =>
+    Number(value).toLocaleString("en-US", {
+        maximumFractionDigits: 2
+    });
+
+const percent = value =>
+    Number(value).toFixed(2) + "%";
+
+
+function display(id, value) {
+
+    $(id).textContent = value;
+
+}
+
+
+async function api(path) {
+
+    const response = await fetch(path);
+
+    if (!response.ok) {
+
+        const message = await response.text();
+
+        throw new Error(
+            `API error ${response.status}: ${message}`
+        );
+
+    }
+
+    return response.json();
+
+}
+
+
+function setStatus(message, error = false) {
+
+    $("status").textContent = message;
+
+    $("status").className =
+        error ? "status error" : "status";
+
+}
+
+
+function setBusy(busy) {
+
+    [
+        "store",
+        "product",
+        "inventory",
+        "serviceLevel",
+        "analyze"
+    ].forEach(id => {
+
+        $(id).disabled = busy;
+
+    });
+
+}
+
+
+// ==========================================
+// 2. Reusable bar chart function
+// ==========================================
+
+function renderBars(id, rows, fixedMaximum = null) {
+
+    const container = $(id);
+
+    container.replaceChildren();
+
+    const maxValue = fixedMaximum ??
+        Math.max(1, ...rows.map(row => row.value));
+
+    rows.forEach(row => {
+
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "bar-row";
+
+        const label = document.createElement("span");
+
+        label.textContent = row.label;
+
+        const track = document.createElement("div");
+
+        track.className = "bar-track";
+
+        const fill = document.createElement("div");
+
+        fill.className = "bar-fill";
+
+        fill.style.width = (
+            Math.max(0, Math.min(
+                100, row.value / maxValue * 100
+            ))
+        ) + "%";
+
+        fill.style.background =
+            row.color || "#2563eb";
+
+        track.appendChild(fill);
+
+        const value = document.createElement("span");
+
+        value.className = "bar-value";
+
+        value.textContent = row.formatted ??
+            format(row.value);
+
+        wrapper.append(label, track, value);
+
+        container.appendChild(wrapper);
+
+    });
+
+}
+
+
+// ==========================================
+// 3. Overall forecast summary
+// ==========================================
+
+async function loadSummary() {
+
+    const data = await api("/summary");
+
+    display("totalForecast",
+        format(data.total_forecasted_units));
+
+    display("totalStores",
+        format(data.total_stores));
+
+    display("totalProducts",
+        format(data.total_product_store_combinations));
+
+    display("totalSimulations",
+        format(data.future_simulations));
+
+    const rows = data.store_summary
+        .slice()
+        .sort(
+            (a, b) => b.forecast_units - a.forecast_units
+        )
+        .map(store => ({
+
+            label: store.store_id,
+
+            value: store.forecast_units,
+
+            color: "#2563eb"
+
+        }));
+
+    renderBars("storeChart", rows);
+
+    const table = $("coverageTable");
+
+    table.replaceChildren();
+
+    data.quantile_coverage.forEach(row => {
+
+        const tr = document.createElement("tr");
+
+        [
+            row.quantile,
+            percent(row.nominal_coverage_pct),
+            percent(row.observed_coverage_pct)
+        ].forEach(value => {
+
+            const td = document.createElement("td");
+
+            td.textContent = value;
+
+            tr.appendChild(td);
+
+        });
+
+        table.appendChild(tr);
+
+    });
+
+}
+
+
+// ==========================================
+// 4. Load stores
+// ==========================================
+
+async function loadStores() {
+
+    const data = await api("/stores");
+
+    const select = $("store");
+
+    select.replaceChildren();
+
+    data.stores.forEach(store => {
+
+        select.add(new Option(store, store));
+
+    });
+
+    if (data.stores.includes("CA_1")) {
+
+        select.value = "CA_1";
+
+    }
+
+}
+
+
+// ==========================================
+// 5. Load all products for selected store
+// ==========================================
+
+async function loadProducts() {
+
+    const store = $("store").value;
+
+    const data = await api(
+        `/products/${encodeURIComponent(store)}?limit=3049`
+    );
+
+    const select = $("product");
+
+    select.replaceChildren();
+
+    data.products.forEach(item => {
+
+        select.add(new Option(item, item));
+
+    });
+
+    if (data.products.includes("HOBBIES_1_001")) {
+
+        select.value = "HOBBIES_1_001";
+
+    }
+
+}
+
+
+// ==========================================
+// 6. Analyze forecast and inventory
+// ==========================================
+
+async function analyzeProduct() {
+
+    const store = $("store").value;
+
+    const product = $("product").value;
+
+    const inventory = Number($("inventory").value);
+
+    const level = $("serviceLevel").value;
+
+    if (!$("selectionForm").checkValidity()) {
+
+        $("selectionForm").reportValidity();
+
+        return;
+
+    }
+
+    $("analysisResults").hidden = true;
+
+    setBusy(true);
+
+    setStatus("Calculating demand and inventory risk...");
+
+    try {
+
+        const query = new URLSearchParams({
+
+            store_id: store,
+
+            item_id: product,
+
+            available_units: inventory,
+
+            service_level: level
+
+        });
+
+        const [forecast, risk] = await Promise.all([
+
+            api(
+                `/forecast/${encodeURIComponent(store)}` +
+                `/${encodeURIComponent(product)}`
+            ),
+
+            api(`/inventory-risk?${query}`)
+
+        ]);
+
+        display("forecastPeriod",
+
+            `${product} | ${store} | ` +
+            `${forecast.forecast_start} to ` +
+            `${forecast.forecast_end}`
+
+        );
+
+        display("point", format(forecast.point_forecast));
+
+        display("p50", format(forecast.P50));
+
+        display("p90", format(forecast.P90));
+
+        display("p95", format(forecast.P95));
+
+        renderBars("forecastChart", [
+
+            {
+                label: "Point",
+                value: forecast.point_forecast,
+                color: "#64748b"
+            },
+
+            {
+                label: "P50",
+                value: forecast.P50,
+                color: "#0d9488"
+            },
+
+            {
+                label: "P90",
+                value: forecast.P90,
+                color: "#2563eb"
+            },
+
+            {
+                label: "P95",
+                value: forecast.P95,
+                color: "#d97706"
+            }
+
+        ]);
+
+        display("stockout",
+            percent(risk.stockout_probability_pct));
+
+        display("order",
+            format(risk.recommended_order_units));
+
+        display("stockTarget",
+            format(risk.recommended_stock_target));
+
+        display("safetyStock",
+            format(risk.safety_stock_units));
+
+        display("riskAfter",
+            percent(risk.stockout_risk_after_order_pct));
+
+        display("shortage",
+            format(risk.expected_shortage_units));
+
+        display("leftover",
+            format(risk.expected_leftover_units));
+
+        display("decision", risk.decision);
+
+        $("decision").style.color =
+            risk.decision === "REPLENISH"
+            ? "#b45309"
+            : "#0f766e";
+
+        renderBars("riskChart", [
+
+            {
+                label: "Before",
+                value: risk.stockout_probability_pct,
+                formatted: percent(
+                    risk.stockout_probability_pct
+                ),
+                color: "#dc2626"
+            },
+
+            {
+                label: "After",
+                value: risk.stockout_risk_after_order_pct,
+                formatted: percent(
+                    risk.stockout_risk_after_order_pct
+                ),
+                color: "#0d9488"
+            }
+
+        ], 100);
+
+        display("riskWarning",
+
+            risk.calibration_warning + ". " +
+            "Inventory is a user-provided scenario. " +
+            risk.assumption + ". " +
+            "Forecasts refer to historical M5 data, " +
+            "not current Walmart sales."
+
+        );
+
+        $("analysisResults").hidden = false;
+
+        setStatus(
+            "Analysis completed successfully | " +
+            store + " | " + product
+        );
+
+    } catch (error) {
+
+        setStatus(error.message, true);
+
+    } finally {
+
+        setBusy(false);
+
+    }
+
+}
+
+
+// ==========================================
+// 7. User interaction
+// ==========================================
+
+$("selectionForm").addEventListener(
+    "submit",
+    event => {
+
+        event.preventDefault();
+
+        analyzeProduct();
+
+    }
+);
+
+
+$("store").addEventListener(
+    "change",
+    async () => {
+
+        $("analysisResults").hidden = true;
+
+        setBusy(true);
+
+        try {
+
+            await loadProducts();
+
+            setStatus(
+                "Products loaded. Click Analyze."
+            );
+
+        } catch (error) {
+
+            $("product").replaceChildren();
+
+            setStatus(error.message, true);
+
+        } finally {
+
+            setBusy(false);
+
+        }
+
+    }
+);
+
+
+["product", "inventory", "serviceLevel"].forEach(id => {
+
+    $(id).addEventListener("input", () => {
+
+        $("analysisResults").hidden = true;
+
+        setStatus(
+            "Selection changed. Click Analyze."
+        );
+
+    });
+
+});
+
+
+// ==========================================
+// 8. Initialize dashboard
+// ==========================================
+
+async function initialize() {
+
+    setBusy(true);
+
+    try {
+
+        const health = await api("/health");
+
+        await Promise.all([
+
+            loadSummary(),
+
+            loadStores()
+
+        ]);
+
+        await loadProducts();
+
+        setBusy(false);
+
+        setStatus(
+            `API connected | ${health.stores} stores loaded`
+        );
+
+        await analyzeProduct();
+
+    } catch (error) {
+
+        setStatus(error.message, true);
+
+        setBusy(false);
+
+    }
+
+}
+
+initialize();
+
+</script>
+
+</body>
+
+</html>

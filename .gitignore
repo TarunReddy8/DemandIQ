@@ -1,0 +1,51 @@
+# Virtual environments
+
+.venv*/
+venv/
+
+# Airflow
+
+.airflow/
+
+# Environment variables and secrets
+
+.env
+.env.*
+
+# Databases
+
+*.db
+*.db-*
+*.sqlite*
+
+# Python cache
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Operating system files
+
+.DS_Store
+
+# MLflow generated files
+
+mlruns/
+mlartifacts/
+
+# Pipeline execution outputs
+
+pipeline_runs/
+
+# Large datasets
+
+data/raw/
+data/silver/
+data/gold*/
+
+# Data publication pending permission
+/artifacts/
+/release_manifest.json
+
+/artifacts/
+/release_manifest.json
