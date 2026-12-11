@@ -1,0 +1,4 @@
+quantile,nominal_coverage_pct,observed_coverage_pct,evaluated_series
+P50,50,50.75434568711052,30490
+P90,90,87.20892095769105,30490
+P95,95,91.5841259429321,30490
