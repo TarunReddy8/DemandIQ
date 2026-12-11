@@ -314,3 +314,36 @@ release_manifest.json.
 - Public deployment is an unauthenticated demo.
 - Do not enter confidential inventory information.
 
+
+## Live Cloud Application
+
+DemandIQ is successfully deployed on Render Cloud.
+
+### Application Links
+
+- Business Dashboard: https://demandiq-algz.onrender.com/dashboard
+- Swagger API: https://demandiq-algz.onrender.com/docs
+- Health Check: https://demandiq-algz.onrender.com/health
+- Prometheus Metrics: https://demandiq-algz.onrender.com/metrics
+- Model Monitoring: https://demandiq-algz.onrender.com/model-monitor
+
+### Cloud Deployment Verification
+
+All automated HTTP smoke tests passed.
+
+- Application health: PASS
+- Store and product endpoints: PASS
+- Forecast endpoint: PASS
+- P90 inventory policy: PASS
+- P95 inventory policy: PASS
+- Invalid input validation: PASS
+- Forecast summary: PASS
+- Dashboard HTML delivery: PASS
+- Model monitoring: PASS
+- Prometheus metrics: PASS
+
+The application serves historical M5 forecasting
+artifacts and user-provided inventory scenarios.
+
+Free cloud hosting may experience cold-start delays.
+
